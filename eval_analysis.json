@@ -1,0 +1,70 @@
+{
+  "repo_name": "payload",
+  "repo_dir": "payload",
+  "language": "TypeScript",
+  "install_method": "native",
+  "ports": ["18005"],
+  "env_needed": false,
+  "env_vars": [
+    {
+      "name": "PAYLOAD_DATABASE",
+      "description": "Database adapter to use — mongodb, postgres, sqlite, and others. Defaults to mongodb (in-memory).",
+      "example": "mongodb",
+      "required": false,
+      "generate_command": null
+    },
+    {
+      "name": "OPENAI_KEY",
+      "description": "OpenAI API key. Used only for the 'translateNewKeys' script to auto-translate i18n strings. Not required for normal dev.",
+      "example": "",
+      "required": false,
+      "generate_command": null
+    }
+  ],
+  "env_files": [
+    {
+      "source_template": ".env.example",
+      "target": ".env"
+    }
+  ],
+  "sys_deps_needed": true,
+  "sys_deps": [
+    {
+      "name": "Node.js",
+      "brew_formula": "node",
+      "nix_package": "nodejs_20",
+      "purpose": "JavaScript runtime. Required version: ^18.20.2 || >=20.9.0 (20.9.0+ recommended)."
+    },
+    {
+      "name": "pnpm",
+      "brew_formula": "pnpm",
+      "nix_package": "nodePackages.pnpm",
+      "purpose": "Package manager for the monorepo. Required version: ^10.27.0. Install via 'corepack enable pnpm' or 'npm i -g pnpm'."
+    }
+  ],
+  "sql_files": [],
+  "db_init_command": null,
+  "db_init_notes": "The dev server uses an in-memory MongoDB instance by default — no external database or migration step required on first run.",
+  "seed_command": null,
+  "seed_notes": null,
+  "makefile": false,
+  "dockerfile": false,
+  "compose_file": "test/docker-compose.yml",
+  "runtime_version_required": "node@^18.20.2 || >=20.9.0, pnpm@^10.27.0",
+  "install_command": "pnpm install && pnpm run build:core",
+  "start_command": "PORT=18005 pnpm run dev",
+  "stop_command": null,
+  "health_check_url": "http://localhost:18005",
+  "admin_url": "http://localhost:18005/admin",
+  "user_url": "http://localhost:18005",
+  "default_credentials": [
+    {
+      "role": "Admin",
+      "url": "http://localhost:18005/admin",
+      "username_or_email": "dev@payloadcms.com",
+      "password": "test",
+      "notes": "Auto-login is enabled by default in dev mode. Disable with '--no-auto-login' flag or PAYLOAD_PUBLIC_DISABLE_AUTO_LOGIN=false."
+    }
+  ],
+  "notes": "This is the Payload CMS monorepo (framework source code), not a standalone deployable app. The dev server spins up a test Next.js app under /test/ with an in-memory MongoDB by default, so no external database is needed. 'pnpm run build:core' must complete before 'pnpm run dev' on a fresh clone — it compiles all core packages (payload, @payloadcms/next, @payloadcms/ui, db adapters, etc.) and takes several minutes. Optional Docker services (PostgreSQL on :5433, MongoDB on :27018, etc.) are available for testing via 'pnpm docker:start' using test/docker-compose.yml. Switch databases with PAYLOAD_DATABASE=postgres and run 'pnpm docker:start postgres' first."
+}
